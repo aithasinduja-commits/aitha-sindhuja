@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Intelligent Campus Information System - Demo</title>
+<style>
+  /* Basic reset and readable typography */
+  :root{
+    --accent:#2b6cb0;
+    --muted:#6b7280;
+    --bg:#f7fafc;
+    --card:#ffffff;
+    --shadow: 0 6px 18px rgba(16,24,40,0.07);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,system-ui,-apple-system, "Helvetica Neue",Arial; background:var(--bg); color:#111827}
+  a{color:var(--accent); text-decoration:none}
+  .app{
+    display:grid;
+    grid-template-columns: 260px 1fr;
+    gap:20px;
+    padding:20px;
+    min-height:100vh;
+  }
+
+  /* Sidebar */
+  .sidebar{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:var(--shadow);
+    height:calc(100vh - 40px);
+    position:sticky;
+    top:20px;
+    overflow:auto;
+  }
+  .brand{font-weight:700; font-size:18px; margin-bottom:12px; color:var(--accent)}
+  .nav{display:flex; flex-direction:column; gap:8px; margin-top:8px}
+  .nav button{
+    text-align:left; background:transparent; border:0; padding:10px; border-radius:8px; cursor:pointer; font-size:14px;
+  }
+  .nav button.active{background:#eef2ff; color:var(--accent); font-weight:600}
+
+  /* Main */
+  .main{
+    display:flex; flex-direction:column; gap:18px;
+  }
+  .header{
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .card{
+    background:var(--card); padding:18px; border-radius:12px; box-shadow:var(--shadow);
+  }
+  h1{margin:0; font-size:20px}
+  p.lead{margin:6px 0 0;color:var(--muted)}
+
+  /* Grid of modules */
+  .modules{display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:12px}
+  .module-title{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th,td{padding:8px; border-bottom:1px solid #eef2ff; text-align:left}
+  th{font-weight:600; color:var(--muted); font-size:13px}
+
+  /* Chatbot button / panel */
+  .chat-toggle{
+    position:fixed; right:22px; bottom:22px; background:var(--accent); color:white; border:0; border-radius:999px;
+    width:56px; height:56px; display:flex; align-items:center; justify-content:center; box-shadow: 0 8px 24px rgba(43,108,176,0.25); cursor:pointer; z-index:60;
+  }
+  .chat-panel{
+    position:fixed; right:22px; bottom:90px; width:360px; max-width:calc(100% - 44px); border-radius:12px; overflow:hidden; box-shadow: 0 20px 40px rgba(2,6,23,0.12);
+    background:var(--card); z-index:61; display:flex; flex-direction:column;
+  }
+  .chat-header{padding:12px 14px; border-bottom:1px solid #eef2ff; display:flex; justify-content:space-between; align-items:center}
+  .chat-body{padding:12px; height:320px; overflow:auto; display:flex; flex-direction:column; gap:8px; background:linear-gradient(180deg,#ffffff, #fbfdff)}
+  .msg{max-width:80%; padding:10px 12px; border-radius:12px; line-height:1.3}
+  .msg.user{align-self:flex-end; background:#dcfce7}
+  .msg.bot{align-self:flex-start; background:#f1f5f9}
+  .chat-input{display:flex; gap:8px; padding:10px; border-top:1px solid #eef2ff}
+  .chat-input input{flex:1; padding:10px; border-radius:8px; border:1px solid #e6eef8}
+  .btn{background:var(--accent); color:white; padding:10px 12px; border-radius:8px; border:0; cursor:pointer}
+
+  /* small screens */
+  @media (max-width:900px){
+    .app{grid-template-columns: 1fr; padding:12px}
+    .sidebar{height:auto; position:relative}
+  }
+  /* subtle helper */
+  .muted{color:var(--muted); font-size:13px}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="Intelligent Campus Information System">
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="brand">CampusInfo • Demo</div>
+    <div class="muted">Select a module to view details</div>
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+      <button class="active" data-module="academics">Academics</button>
+      <button data-module="facilities">Facilities & Timings</button>
+      <button data-module="dining">Dining Services</button>
+      <button data-module="library">Library Resources</button>
+      <button data-module="admin">Administrative Procedures</button>
+    </nav>
+
+    <hr style="margin:14px 0; border:none; height:1px; background:#f1f5f9">
+    <div class="muted" style="font-size:13px">Quick FAQs</div>
+    <ul style="padding-left:18px; margin-top:6px; color:#374151">
+      <li>How to register for classes?</li>
+      <li>Library opening hours</li>
+      <li>Request ID card replacement</li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <div>
+        <h1>Intelligent Campus Information System</h1>
+        <p class="lead">AI-powered assistant + information modules to help students with campus queries.</p>
+      </div>
+      <div class="muted">Status: <strong style="color:green">Demo (no AI connected)</strong></div>
+    </div>
+
+    <!-- Modules container -->
+    <div id="content-area" class="card">
+      <!-- Content injected by JS -->
+      <section id="academics" class="module">
+        <div class="module-title">
+          <h2 style="margin:0">Academic Schedules</h2>
+          <div class="muted">Fall Semester • 2025</div>
+        </div>
+        <p class="muted">Important dates and class schedule overview.</p>
+        <table aria-label="Academic schedule table">
+          <thead>
+            <tr><th>Date</th><th>Event</th><th>Location</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>2025-08-20</td><td>Semester begins</td><td>Main Campus</td><td>Orientation for freshmen</td></tr>
+            <tr><td>2025-09-10</td><td>Add/Drop deadline</td><td>Registrar</td><td>Online via portal</td></tr>
+            <tr><td>2025-12-10</td><td>Final exams start</td><td>Various</td><td>Check course schedule</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <hr style="margin:14px 0; border:none; height:1px; background:#f1f5f9">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:12px">
+        <section id="facilities" class="module" hidden>
+          <div class="module-title">
+            <h2 style="margin:0">Facilities & Timings</h2>
+            <div class="muted">Gym • Labs • Admin Offices</div>
+          </div>
+          <table>
+            <thead><tr><th>Facility</th><th>Open</th><th>Close</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Student Gym</td><td>06:00</td><td>22:00</td><td>Card required</td></tr>
+              <tr><td>Computer Lab A</td><td>08:30</td><td>20:00</td><td>Reservation needed for groups</td></tr>
+              <tr><td>Administrative Block</td><td>09:00</td><td>17:00</td><td>Weekdays only</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="dining" class="module" hidden>
+          <div class="module-title">
+            <h2 style="margin:0">Dining Services</h2>
+            <div class="muted">Cafeterias & meal plans</div>
+          </div>
+          <table>
+            <thead><tr><th>Cafeteria</th><th>Hours</th><th>Special</th></tr></thead>
+            <tbody>
+              <tr><td>Main Cafeteria</td><td>07:30 - 20:00</td><td>Student combo ₹99</td></tr>
+              <tr><td>North Wing Café</td><td>09:00 - 18:00</td><td>Vegan options</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="library" class="module" hidden>
+          <div class="module-title">
+            <h2 style="margin:0">Library Resources</h2>
+            <div class="muted">Borrowing policies & contacts</div>
+          </div>
+          <table>
+            <thead><tr><th>Service</th><th>Detail</th></tr></thead>
+            <tbody>
+              <tr><td>Opening Hours</td><td>Mon-Sat 08:00 - 21:00</td></tr>
+              <tr><td>Max Borrow</td><td>5 books for undergraduate, 10 for postgrad</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="admin" class="module" hidden>
+          <div class="module-title">
+            <h2 style="margin:0">Administrative Procedures</h2>
+            <div class="muted">Forms & contacts</div>
+          </div>
+          <table>
+            <thead><tr><th>Procedure</th><th>Where</th><th>Typical Time</th></tr></thead>
+            <tbody>
+              <tr><td>Transcript Request</td><td>Registrar</td><td>3-5 business days</td></tr>
+              <tr><td>ID Replacement</td><td>Security Office</td><td>Same day (fee applies)</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <!-- A small section with example developer notes -->
+    <div class="card" aria-hidden="false">
+      <h3 style="margin:0 0 8px 0">Developer Notes</h3>
+      <p class="muted" style="margin:0">
+        This demo uses a client-side simulated chatbot. Replace the simulateAiResponse function
+        in <code>app.js</code> with calls to your AI backend (e.g., OpenAI) or your own server endpoints.
+      </p>
+    </div>
+  </main>
+</div>
+
+<!-- Chatbot UI -->
+<button id="chatToggle" class="chat-toggle" aria-label="Open chat">💬</button>
+
+<div id="chatPanel" class="chat-panel" hidden role="dialog" aria-label="Campus assistant">
+  <div class="chat-header">
+    <div>
+      <strong>Campus Assistant</strong>
+      <div class="muted" style="font-size:12px">Ask about schedules, facilities, and services</div>
+    </div>
+    <button id="closeChat" aria-label="Close chat" style="background:none;border:0;cursor:pointer;font-size:18px">✕</button>
+  </div>
+
+  <div id="chatBody" class="chat-body" aria-live="polite" role="log">
+    <div class="msg bot">Hi! I'm CampusBot. Try: "When does the library close?" or "How to get a transcript?"</div>
+  </div>
+
+  <div class="chat-input">
+    <input id="chatInput" type="text" placeholder="Type your question..." aria-label="Chat input"/>
+    <button id="sendBtn" class="btn">Send</button>
+  </div>
+</div>
+
+<script>
+/* ====== UI module switching ====== */
+const navBtns = document.querySelectorAll('.nav button');
+const modules = ['academics','facilities','dining','library','admin'];
+navBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const m = btn.dataset.module;
+    // hide/show module sections
+    modules.forEach(name=>{
+      const el = document.getElementById(name);
+      if(!el) return;
+      el.hidden = (name !== m);
+    });
+    // scroll chat to top if open
+    const chatBody = document.getElementById('chatBody');
+    if(chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+  });
+});
+
+/* ====== Chat UI toggling ====== */
+const chatToggle = document.getElementById('chatToggle');
+const chatPanel = document.getElementById('chatPanel');
+const closeChat = document.getElementById('closeChat');
+chatToggle.addEventListener('click', ()=> chatPanel.hidden = !chatPanel.hidden);
+closeChat.addEventListener('click', ()=> chatPanel.hidden = true);
+
+/* ====== Simple Chat Logic (simulated AI) ====== */
+const chatBody = document.getElementById('chatBody');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function appendMessage(text, who='bot'){
+  const div = document.createElement('div');
+  div.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+  div.textContent = text;
+  chatBody.appendChild(div);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+/* Very small rule-based responder to simulate helpful answers.
+   Replace simulateAiResponse with a real API call when ready.
+*/
+function simulateAiResponse(userText){
+  const q = userText.toLowerCase();
+  if(q.includes('library') && q.includes('close')) return 'The library is open Mon–Sat, 08:00–21:00. On Sundays it is closed.';
+  if(q.includes('transcript')) return 'To request a transcript, fill out the form on the Registrar portal and allow 3-5 business days.';
+  if(q.includes('gym')) return 'Student Gym hours: 06:00–22:00. Bring your student ID to enter.';
+  if(q.includes('dining') || q.includes('cafeteria')) return 'Main Cafeteria: 07:30–20:00. Student combo available at ₹99.';
+  if(q.includes('how') && q.includes('register')) return 'Class registration is online via the student portal. Use your credentials and follow the "Enrollment" menu.';
+  // fallback heuristic
+  return "I don't have a precise answer in demo mode. Try asking about library, transcripts, dining, or gym hours.";
+}
+
+function handleSend(){
+  const txt = chatInput.value.trim();
+  if(!txt) return;
+  appendMessage(txt, 'user');
+  chatInput.value = '';
+  // show a subtle typing indicator from bot
+  const typing = document.createElement('div');
+  typing.className = 'msg bot';
+  typing.textContent = 'Typing...';
+  chatBody.appendChild(typing);
+  chatBody.scrollTop = chatBody.scrollHeight;
+
+  // Simulate API latency
+  setTimeout(()=>{
+    typing.remove();
+    const reply = simulateAiResponse(txt);
+    appendMessage(reply, 'bot');
+  }, 700 + Math.random()*700);
+}
+
+sendBtn.addEventListener('click', handleSend);
+chatInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') handleSend(); });
+
+/* ====== Integration notes (client-server) ======
+When you're ready to connect a real AI:
+1) Do NOT call OpenAI (or similar) directly from client-side JS because it would expose your API key.
+2) Create a small backend (Node/Express, Flask, etc.) with a secure API key on server.
+3) Frontend sends user queries to your backend: POST /api/query { text }
+4) Backend calls OpenAI (or other AI) and returns response to frontend.
+5) You can enrich replies by combining with your campus DB (schedules, facility timings) on the server.
+*/
+</script>
+</body>
+</html>
